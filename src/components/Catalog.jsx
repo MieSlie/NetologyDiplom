@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
-  fetchCategories,
-  fetchItems,
   selectCategory,
   setSearch,
 } from '../redux/actions/actions';
+import {
+  fetchCategories,
+  fetchItems,
+} from '../redux/thunks';
 import ProductCard from './ProductCard';
 import Preloader from './Preloader';
 import ErrorMsg from './ErrorMsg';
@@ -47,6 +49,56 @@ export default function Catalog({ showSearchForm = false }) {
     dispatch(fetchItems(selectedCategory, search, offset, true));
   };
 
+  const handleRetryCategories = () => {
+    dispatch(fetchCategories());
+  };
+
+  const handleRetryItems = () => {
+    dispatch(fetchItems(selectedCategory, search, 0, false));
+  };
+
+  const handleSearchInputChange = (e) => {
+    setSearchInput(e.target.value);
+  };
+
+  if (catLoading) {
+    return (
+      <section className="catalog">
+        <h2 className="text-center">Каталог</h2>
+        {showSearchForm && (
+          <form className="catalog-search-form form-inline" onSubmit={handleSearchSubmit}>
+            <input
+              className="form-control"
+              placeholder="Поиск"
+              value={searchInput}
+              onChange={handleSearchInputChange}
+            />
+          </form>
+        )}
+        <Preloader />
+      </section>
+    );
+  }
+
+  if (catError) {
+    return (
+      <section className="catalog">
+        <h2 className="text-center">Каталог</h2>
+        {showSearchForm && (
+          <form className="catalog-search-form form-inline" onSubmit={handleSearchSubmit}>
+            <input
+              className="form-control"
+              placeholder="Поиск"
+              value={searchInput}
+              onChange={handleSearchInputChange}
+            />
+          </form>
+        )}
+        <ErrorMsg message={catError} onRetry={handleRetryCategories} />
+      </section>
+    );
+  }
+
   return (
     <section className="catalog">
       <h2 className="text-center">Каталог</h2>
@@ -57,74 +109,71 @@ export default function Catalog({ showSearchForm = false }) {
             className="form-control"
             placeholder="Поиск"
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={handleSearchInputChange}
           />
         </form>
       )}
 
-      {catLoading ? (
-        <Preloader />
-      ) : catError ? (
-        <ErrorMsg message={catError} onRetry={() => dispatch(fetchCategories())} />
-      ) : (
+      <ul className="catalog-categories nav justify-content-center">
+        <li className="nav-item">
+          <a
+            className={`nav-link ${selectedCategory === 0 ? 'active' : ''}`}
+            href="#"
+            onClick={(e) => handleCategoryChange(e, 0)}
+          >
+            Все
+          </a>
+        </li>
+        {categories.map((cat) => (
+          <li className="nav-item" key={cat.id}>
+            <a
+              className={`nav-link ${selectedCategory === cat.id ? 'active' : ''}`}
+              href="#"
+              onClick={(e) => handleCategoryChange(e, cat.id)}
+            >
+              {cat.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {loading && <Preloader />}
+
+      {!loading && error && (
+        <ErrorMsg message={error} onRetry={handleRetryItems} />
+      )}
+
+      {!loading && !error && items.length === 0 && (
+        <p className="text-center">Товары не найдены.</p>
+      )}
+
+      {!loading && !error && items.length > 0 && (
         <>
-          <ul className="catalog-categories nav justify-content-center">
-            <li className="nav-item">
-              <a
-                className={`nav-link ${selectedCategory === 0 ? 'active' : ''}`}
-                href="#"
-                onClick={(e) => handleCategoryChange(e, 0)}
-              >
-                Все
-              </a>
-            </li>
-            {categories.map((cat) => (
-              <li className="nav-item" key={cat.id}>
-                <a
-                  className={`nav-link ${selectedCategory === cat.id ? 'active' : ''}`}
-                  href="#"
-                  onClick={(e) => handleCategoryChange(e, cat.id)}
-                >
-                  {cat.title}
-                </a>
-              </li>
+          <div className="row">
+            {items.map((item) => (
+              <ProductCard key={item.id} item={item} />
             ))}
-          </ul>
+          </div>
 
-          {loading ? (
-            <Preloader />
-          ) : error ? (
-            <ErrorMsg message={error} onRetry={() => dispatch(fetchItems(selectedCategory, search, 0, false))} />
-          ) : items.length === 0 ? (
-            <p className="text-center">Товары не найдены.</p>
-          ) : (
-            <>
-              <div className="row">
-                {items.map((item) => (
-                  <ProductCard key={item.id} item={item} />
-                ))}
-              </div>
-
-              {hasMore && (
-                <div className="text-center">
-                  {loadingMore ? (
-                    <Preloader />
-                  ) : (
-                    <button
-                      className="btn btn-outline-primary"
-                      onClick={handleLoadMore}
-                      disabled={loadingMore}
-                    >
-                      Загрузить ещё
-                    </button>
-                  )}
-                </div>
+          {hasMore && (
+            <div className="text-center">
+              {loadingMore ? (
+                <Preloader />
+              ) : (
+                <button
+                  className="btn btn-outline-primary"
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                >
+                  Загрузить ещё
+                </button>
               )}
-            </>
+            </div>
           )}
         </>
       )}
     </section>
   );
 }
+
 

@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { fetchTopSales } from '../redux/actions/actions';
+import { fetchTopSales } from '../redux/thunks';
 import ProductCard from './ProductCard';
 import Preloader from './Preloader';
 import ErrorMsg from './ErrorMsg';
+
 
 export default function TopSales() {
   const dispatch = useDispatch();

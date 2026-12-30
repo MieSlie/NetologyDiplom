@@ -304,4 +304,5 @@ h2, .h2 {
 .btn-outline-primary:hover {
   background-color: #727e86;
   border-color: #727e86;
+  color: #fff;
 }

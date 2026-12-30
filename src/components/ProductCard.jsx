@@ -8,13 +8,12 @@ export default function ProductCard({ item }) {
   return (
     <div className="col-4 mb-4">
       <div className="card catalog-item-card h-100">
-        <div style={{ height: '220px', padding: '15px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <img
-            src={imageUrl}
-            alt={title}
-            style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
-          />
-        </div>
+        <img
+          src={imageUrl}
+          alt={title}
+          className="card-img-top img-fluid"
+          style={{ height: '220px', objectFit: 'cover' }}
+        />
         <div className="card-body d-flex flex-column justify-content-between">
           <div>
             <p className="card-text">{title}</p>
@@ -28,5 +27,6 @@ export default function ProductCard({ item }) {
     </div>
   );
 }
+
 
 
